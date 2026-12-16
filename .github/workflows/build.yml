@@ -1,0 +1,38 @@
+# Compile check on every push. Unsigned, so it needs no Apple account or secrets.
+# This is the only compiler the cloud agent has (iOS SDKs only exist on macOS).
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build (iOS device, unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild \
+            -project Speedbump.xcodeproj \
+            -scheme Speedbump \
+            -configuration Debug \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee build.log
+      - name: Summarize errors
+        if: failure()
+        run: grep -E "error:|warning: .*deprecated" build.log | sort -u | head -50 || true

@@ -1,0 +1,129 @@
+# XcodeGen spec. The .xcodeproj is generated from this file and is NOT committed.
+#   brew install xcodegen && xcodegen generate
+name: Speedbump
+
+options:
+  bundleIdPrefix: com.reyansh14
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    # Set your 10-char Apple Team ID here (or pass DEVELOPMENT_TEAM=... to xcodebuild).
+    DEVELOPMENT_TEAM: ""
+    TARGETED_DEVICE_FAMILY: "1"
+
+targets:
+  Speedbump:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Speedbump
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.reyansh14.speedbump
+            CFBundleURLSchemes: [speedbump]
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: App/Speedbump.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.com.reyansh14.speedbump]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.reyansh14.speedbump
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: SpeedbumpMonitor
+      - target: SpeedbumpShield
+      - target: SpeedbumpShieldAction
+
+  # Runs in the background when DeviceActivity schedules start/end. Re-applies the shield after a temporary unlock.
+  SpeedbumpMonitor:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Extensions/Monitor
+      - Shared
+    info:
+      path: Extensions/Monitor/Info.plist
+      properties:
+        CFBundleDisplayName: SpeedbumpMonitor
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SpeedbumpMonitor
+    entitlements:
+      path: Extensions/Monitor/Monitor.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.com.reyansh14.speedbump]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.reyansh14.speedbump.monitor
+
+  # Draws the screen you see when you open a blocked app.
+  SpeedbumpShield:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Extensions/Shield
+      - Shared
+    info:
+      path: Extensions/Shield/Info.plist
+      properties:
+        CFBundleDisplayName: SpeedbumpShield
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldConfigurationExtension
+    entitlements:
+      path: Extensions/Shield/Shield.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.com.reyansh14.speedbump]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.reyansh14.speedbump.shield
+
+  # Handles button taps on the shield.
+  SpeedbumpShieldAction:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Extensions/ShieldAction
+      - Shared
+    info:
+      path: Extensions/ShieldAction/Info.plist
+      properties:
+        CFBundleDisplayName: SpeedbumpShieldAction
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldActionExtension
+    entitlements:
+      path: Extensions/ShieldAction/ShieldAction.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.com.reyansh14.speedbump]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.reyansh14.speedbump.shieldaction
+
+schemes:
+  Speedbump:
+    build:
+      targets:
+        Speedbump: all
+    run:
+      config: Debug
+    archive:
+      config: Release
